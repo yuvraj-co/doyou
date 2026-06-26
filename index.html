@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>hey jocelyn 🐻</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Caveat:wght@600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fff5f7;
+    --pink: #ffb3c6;
+    --pink2: #ff8fab;
+    --pink3: #ff4d6d;
+    --cream: #fff9f0;
+    --peach: #ffcba4;
+    --lavender: #e8d5f5;
+    --mint: #c9f0e4;
+    --text: #3d2535;
+    --card: rgba(255,255,255,0.85);
+    --shadow: 0 8px 32px rgba(255,75,112,0.13);
+  }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    touch-action: none;
+  }
+
+  /* ── BACKGROUND DOODLES ── */
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+
+  /* ── FLOATING DECORATIONS ── */
+  .floaty {
+    position: fixed; pointer-events: none; z-index: 1;
+    animation: floatDrift var(--fdur, 6s) ease-in-out infinite;
+    font-size: var(--fsize, 1.5rem);
+    opacity: 0.18;
+    top: var(--ft); left: var(--fl);
+  }
+  @keyframes floatDrift {
+    0%, 100% { transform: translateY(0) rotate(var(--frot, 0deg)); }
+    50%       { transform: translateY(-18px) rotate(calc(var(--frot, 0deg) + 8deg)); }
+  }
+
+  /* ── MAIN CARD ── */
+  #app {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    border: 2.5px solid rgba(255,179,198,0.5);
+    border-radius: 28px;
+    padding: 2.2rem 2rem 2rem;
+    max-width: 420px; width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+    position: relative;
+    overflow: visible;
+  }
+
+  /* bear SVG topper */
+  .bear-top {
+    position: absolute; top: -54px; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 90px;
+    filter: drop-shadow(0 4px 12px rgba(255,75,112,0.2));
+    animation: bearBob 3s ease-in-out infinite;
+  }
+  @keyframes bearBob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-6px); }
+  }
+
+  .bear-top svg { width: 100%; height: 100%; }
+
+  .progress-ring-wrap {
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; justify-content: center; gap: .7rem;
+  }
+  .progress-pips { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 200px; }
+  .pip {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #ffd6e0;
+    transition: all .4s ease;
+  }
+  .pip.done { background: var(--pink3); transform: scale(1.2); }
+  .q-num {
+    font-size: .75rem; font-family: 'Nunito', sans-serif;
+    font-weight: 800; letter-spacing: .12em; color: var(--pink2);
+    text-transform: uppercase;
+  }
+
+  .question-area { min-height: 100px; display: flex; align-items: center; justify-content: center; margin: .8rem 0 1.6rem; }
+
+  .q-text {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .q-text.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex; gap: 1rem; justify-content: center;
+    position: relative;
+  }
+
+  .btn-yes, .btn-no {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem; font-weight: 800;
+    padding: .75rem 2rem;
+    border: none; border-radius: 50px;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+    min-width: 100px;
+    position: relative;
+    overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--pink2), var(--pink3));
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255,75,112,.35);
+  }
+  .btn-yes::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.25), transparent);
+    border-radius: 50px;
+  }
+  .btn-yes:hover  { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 28px rgba(255,75,112,.45); }
+  .btn-yes:active { transform: scale(.96); }
+
+  .btn-no {
+    background: #f0e8f8;
+    color: #b080c0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    position: fixed; /* will be overridden by JS */
+    pointer-events: all;
+    z-index: 200;
+  }
+  .btn-no:hover { background: #e8ddf5; }
+
+  /* ── YES REACTION ── */
+  .reaction {
+    font-size: 2.2rem;
+    margin-bottom: .5rem;
+    display: block;
+    animation: reactionPop .5s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes reactionPop {
+    0%   { transform: scale(0) rotate(-10deg); opacity: 0; }
+    60%  { transform: scale(1.3) rotate(4deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ── SCORE BADGE ── */
+  .score-badge {
+    position: absolute; top: -14px; right: -10px;
+    background: var(--pink3); color: #fff;
+    font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: .72rem; letter-spacing: .08em;
+    padding: .2rem .6rem; border-radius: 50px;
+    box-shadow: 0 3px 10px rgba(255,75,112,.4);
+    animation: badgePop .4s ease;
+  }
+  @keyframes badgePop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed; pointer-events: none; z-index: 999;
+    width: 8px; height: 8px; border-radius: 2px;
+    animation: confettiFall var(--cdur) ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── HEART BURST ── */
+  .heart-burst {
+    position: fixed; pointer-events: none; z-index: 998;
+    font-size: var(--hsize, 1.2rem);
+    animation: heartBurst var(--hdur, 1.2s) ease-out forwards;
+  }
+  @keyframes heartBurst {
+    0%   { transform: translate(0,0) scale(0); opacity: 1; }
+    100% { transform: translate(var(--hx), var(--hy)) scale(1); opacity: 0; }
+  }
+
+  /* ── FINALE ── */
+  #finale {
+    display: none; flex-direction: column; align-items: center; gap: 1.2rem;
+  }
+  #finale.show { display: flex; }
+  .finale-emoji { font-size: 3.5rem; animation: finaleBounce 1s ease infinite alternate; }
+  @keyframes finaleBounce { from { transform: scale(1); } to { transform: scale(1.15); } }
+  .finale-title {
+    font-family: 'Caveat', cursive; font-size: 2.4rem; font-weight: 700;
+    color: var(--pink3); line-height: 1.2;
+  }
+  .finale-sub {
+    font-size: 1rem; color: #9a6080; font-style: italic; max-width: 300px; line-height: 1.6;
+  }
+  .finale-score {
+    font-size: .85rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--pink2), var(--pink3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: .05em;
+  }
+
+  /* ── NO TOOLTIP (appears near runaway no) ── */
+  .no-tooltip {
+    position: fixed; z-index: 210;
+    background: #fff; border: 2px solid var(--pink);
+    border-radius: 12px; padding: .4rem .8rem;
+    font-size: .78rem; font-weight: 700; color: var(--pink2);
+    pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+    white-space: nowrap;
+  }
+  .no-tooltip.show { opacity: 1; }
+
+  /* ── MOBILE safe ── */
+  @media (max-width: 400px) {
+    .card { padding: 2rem 1.2rem 1.6rem; }
+    .q-text { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- floating decorations -->
+<div class="floaty" style="--ft:8%;--fl:5%;--fdur:5s;--fsize:1.8rem;--frot:-15deg">🌸</div>
+<div class="floaty" style="--ft:15%;--fl:88%;--fdur:7s;--fsize:1.4rem;--frot:10deg">✨</div>
+<div class="floaty" style="--ft:75%;--fl:4%;--fdur:6s;--fsize:1.6rem;--frot:5deg">🍓</div>
+<div class="floaty" style="--ft:80%;--fl:90%;--fdur:8s;--fsize:1.3rem;--frot:-8deg">🌷</div>
+<div class="floaty" style="--ft:45%;--fl:92%;--fdur:5.5s;--fsize:1.2rem;--frot:20deg">⭐</div>
+<div class="floaty" style="--ft:5%;--fl:50%;--fdur:9s;--fsize:1.1rem;--frot:-5deg">🐾</div>
+<div class="floaty" style="--ft:60%;--fl:0%;--fdur:7.5s;--fsize:1.4rem;--frot:12deg">🌙</div>
+<div class="floaty" style="--ft:30%;--fl:2%;--fdur:6.5s;--fsize:1rem;--frot:-20deg">💕</div>
+
+<div id="app">
+  <div class="card" id="mainCard">
+
+    <!-- dudu-bubu style bear topper -->
+    <div class="bear-top">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- ears -->
+        <circle cx="22" cy="30" r="16" fill="#ffb3c6"/>
+        <circle cx="78" cy="30" r="16" fill="#ffb3c6"/>
+        <circle cx="22" cy="30" r="9" fill="#ff8fab"/>
+        <circle cx="78" cy="30" r="9" fill="#ff8fab"/>
+        <!-- head -->
+        <circle cx="50" cy="55" r="38" fill="#ffcba4"/>
+        <!-- cheeks -->
+        <ellipse cx="28" cy="65" rx="11" ry="7" fill="#ffb3c6" opacity=".7"/>
+        <ellipse cx="72" cy="65" rx="11" ry="7" fill="#ffb3c6" opacity=".7"/>
+        <!-- eyes -->
+        <circle cx="38" cy="52" r="5.5" fill="#3d2535"/>
+        <circle cx="62" cy="52" r="5.5" fill="#3d2535"/>
+        <circle cx="40" cy="50" r="2" fill="#fff"/>
+        <circle cx="64" cy="50" r="2" fill="#fff"/>
+        <!-- nose -->
+        <ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#ff8fab"/>
+        <!-- mouth -->
+        <path d="M44 70 Q50 76 56 70" stroke="#ff8fab" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <!-- tiny heart on forehead -->
+        <path d="M50 36 C50 36 46 31 43 33 C40 35 40 39 43 41 L50 48 L57 41 C60 39 60 35 57 33 C54 31 50 36 50 36Z" fill="#ff4d6d" opacity=".85"/>
+      </svg>
+    </div>
+
+    <!-- progress pips -->
+    <div style="margin-top:1.2rem">
+      <div class="progress-ring-wrap">
+        <div class="progress-pips" id="pips"></div>
+      </div>
+      <div class="q-num" id="qNum">question 1</div>
+    </div>
+
+    <!-- question -->
+    <div class="question-area">
+      <div class="q-text" id="qText"></div>
+    </div>
+
+    <!-- reaction (shown briefly after yes) -->
+    <span class="reaction" id="reaction" style="display:none"></span>
+
+    <!-- main content area -->
+    <div id="quizArea">
+      <div class="btn-row" id="btnRow">
+        <button class="btn-yes" id="btnYes">Yes! 💕</button>
+        <div id="scoreDisplay"></div>
+      </div>
+    </div>
+
+    <!-- finale -->
+    <div id="finale">
+      <div class="finale-emoji">🥺💕</div>
+      <div class="finale-title">She said YES<br/>to everything!</div>
+      <div class="finale-sub">Jocelyn answered every single question with a yes. Because there's only one answer when you're in love. 🌸</div>
+      <div class="finale-score" id="finaleScore"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- runaway no button (lives outside card, moves freely) -->
+<button class="btn-no" id="btnNo">No 🙅</button>
+<div class="no-tooltip" id="noTooltip">nope! try again 🐾</div>
+
+<script>
+// ── QUESTIONS ──────────────────────────────────────────────────────────────
+const questions = [
+  { q: "do you love me? 🥺", emoji: "💕", yes: "of course you do 🌸" },
+  { q: "am i your favourite person?", emoji: "🐻", yes: "i knew it heehee" },
+  { q: "do you miss me when i'm not online?", emoji: "🌙", yes: "awww 🥺" },
+  { q: "would you explore every Roblox world with me?", emoji: "🎮", yes: "let's go!!!" },
+  { q: "am i cute to you?", emoji: "😳", yes: "i'm blushing ngl" },
+  { q: "do our late nights make you happy?", emoji: "🌟", yes: "same same same" },
+  { q: "would you watch a sunset with me irl?", emoji: "🌅", yes: "can't wait 🥲" },
+  { q: "do i make you smile sometimes?", emoji: "😊", yes: "you make me smile always" },
+  { q: "am i worth the late nights?", emoji: "🌙", yes: "you're worth everything" },
+  { q: "would you hold my hand in a sunflower field?", emoji: "🌻", yes: "i'd never let go" },
+  { q: "do you like when i notice little things about you?", emoji: "🔍", yes: "i notice everything 🤭" },
+  { q: "would you lie under the stars with me?", emoji: "✨", yes: "stargazing date when?" },
+  { q: "is May 17th a special date to you?", emoji: "📅", yes: "the best date ever 🥺" },
+  { q: "do you love the way we just... happened?", emoji: "🍀", yes: "best accident ever" },
+  { q: "would you go on a picnic with me?", emoji: "🧺", yes: "red blanket and everything" },
+  { q: "do you want more Roblox adventures?", emoji: "🗺️", yes: "every world, together" },
+  { q: "would you want more silly photos of us?", emoji: "📸", yes: "thousands more" },
+  { q: "do you feel safe with me?", emoji: "🐻", yes: "that means the world 🥺" },
+  { q: "am i worth choosing every day?", emoji: "💫", yes: "i choose you every time" },
+  { q: "do you want to keep going on this adventure with me?", emoji: "🛤️", yes: "forever and ever" },
+  { q: "would you say yes even if the no button worked?", emoji: "😏", yes: "HAHA i knew it 💕" },
+  { q: "is your heart doing something rn?", emoji: "💓", yes: "same. same. SAME." },
+  { q: "do you want me to make more silly things like this?", emoji: "🎨", yes: "then i will, always" },
+  { q: "would you explore the world with me someday?", emoji: "🌍", yes: "every corner of it 🌸" },
+  { q: "do you think we're cute together?", emoji: "🐼", yes: "we're the cutest honestly" },
+  { q: "would you share your food with me?", emoji: "🍓", yes: "okay maybe the important stuff" },
+  { q: "do you read every message i send carefully?", emoji: "💬", yes: "i write them carefully too" },
+  { q: "would you dance with me in a game?", emoji: "💃", yes: "we have danced heehee" },
+  { q: "do you think about me sometimes?", emoji: "🤔", yes: "...i think about you a lot 🥺" },
+  { q: "would you want a real version of this website someday?", emoji: "🌐", yes: "then i'll make one" },
+  { q: "can i be your best friend too?", emoji: "🤝", yes: "best friends and more 🌸" },
+  { q: "do little things i do make you happy?", emoji: "🌷", yes: "the little things are everything" },
+  { q: "are you smiling right now?", emoji: "😁", yes: "I KNEW IT hehe 💕" },
+  { q: "do you want more late nights with me?", emoji: "🌃", yes: "every single one" },
+  { q: "is being with me worth it?", emoji: "🎖️", yes: "you are more than worth it" },
+  { q: "do you want us to have a million memories?", emoji: "📷", yes: "starting from right now" },
+  { q: "would you build a home with me someday?", emoji: "🏡", yes: "wherever you are is home 🥺" },
+  { q: "do you love me even on my weird days?", emoji: "🤪", yes: "especially those days" },
+  { q: "am i your person?", emoji: "💞", yes: "you're my favourite person" },
+  { q: "would you choose me again if you could go back?", emoji: "⏪", yes: "a thousand times 🌸" },
+  { q: "do you love me? (just checking again) 🥺", emoji: "💕", yes: "still yes. always yes." },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let current = 0;
+let yesCount = 0;
+let noFleeing = false;
+let noPlaced = false;
+let noX, noY; // current NO button position
+
+const btnYes    = document.getElementById('btnYes');
+const btnNo     = document.getElementById('btnNo');
+const qText     = document.getElementById('qText');
+const qNum      = document.getElementById('qNum');
+const pips      = document.getElementById('pips');
+const reaction  = document.getElementById('reaction');
+const finale    = document.getElementById('finale');
+const quizArea  = document.getElementById('quizArea');
+const noTooltip = document.getElementById('noTooltip');
+
+const TOTAL = questions.length;
+
+// ── PIPS ───────────────────────────────────────────────────────────────────
+function buildPips() {
+  pips.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const p = document.createElement('div');
+    p.className = 'pip' + (i < yesCount ? ' done' : '');
+    pips.appendChild(p);
+  }
+}
+
+// ── LOAD QUESTION ──────────────────────────────────────────────────────────
+function loadQuestion(idx) {
+  if (idx >= TOTAL) { showFinale(); return; }
+  const q = questions[idx];
+  qNum.textContent = `question ${idx + 1} of ${TOTAL}`;
+  qText.classList.remove('visible');
+  setTimeout(() => {
+    qText.textContent = q.q;
+    qText.classList.add('visible');
+  }, 200);
+  btnYes.textContent = 'Yes! 💕';
+  placeNoButton();
+  buildPips();
+}
+
+// ── PLACE NO BUTTON (random safe spot) ────────────────────────────────────
+function placeNoButton() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = 110, h = 44;
+  // put it somewhere random but within screen
+  const side = Math.floor(Math.random() * 4);
+  let x, y;
+  if (side === 0) { x = Math.random() * (vw - w); y = 20; }
+  else if (side === 1) { x = Math.random() * (vw - w); y = vh - h - 20; }
+  else if (side === 2) { x = 10; y = Math.random() * (vh - h); }
+  else { x = vw - w - 10; y = Math.random() * (vh - h); }
+  // avoid the card center
+  x = Math.max(10, Math.min(vw - w - 10, x));
+  y = Math.max(10, Math.min(vh - h - 10, y));
+  noX = x; noY = y;
+  btnNo.style.left = x + 'px';
+  btnNo.style.top  = y + 'px';
+  btnNo.style.opacity = '1';
+}
+
+// ── NO BUTTON ESCAPE ───────────────────────────────────────────────────────
+const taunts = [
+  "nope! try yes 🐾", "wrong button! 🙈", "that one's broken 🌸",
+  "nice try heehee 😏", "there's only one answer 💕", "try the pink one 🩷",
+  "no doesn't work here! 🥺", "ehehe~ wrong choice", "that button is shy 🙈",
+  "the answer is yes 🌟",
+];
+let tauntIdx = 0;
+
+function runAway(e) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = 110, h = 44;
+  // calculate opposite direction from pointer
+  const cx = (e.clientX || e.touches?.[0]?.clientX || vw/2);
+  const cy = (e.clientY || e.touches?.[0]?.clientY || vh/2);
+  const dx = noX + w/2 - cx;
+  const dy = noY + h/2 - cy;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  const speed = 180 + Math.random() * 120;
+  let nx = noX + (dx / dist) * speed;
+  let ny = noY + (dy / dist) * speed;
+  nx = Math.max(10, Math.min(vw - w - 10, nx));
+  ny = Math.max(10, Math.min(vh - h - 10, ny));
+  noX = nx; noY = ny;
+  btnNo.style.transition = 'left .22s cubic-bezier(.2,.8,.4,1.2), top .22s cubic-bezier(.2,.8,.4,1.2)';
+  btnNo.style.left = nx + 'px';
+  btnNo.style.top  = ny + 'px';
+  setTimeout(() => { btnNo.style.transition = ''; }, 250);
+
+  // tooltip near no button
+  const taunt = taunts[tauntIdx % taunts.length]; tauntIdx++;
+  noTooltip.textContent = taunt;
+  noTooltip.style.left = (nx + w/2 - 70) + 'px';
+  noTooltip.style.top  = (ny - 38) + 'px';
+  noTooltip.classList.add('show');
+  clearTimeout(noTooltip._t);
+  noTooltip._t = setTimeout(() => noTooltip.classList.remove('show'), 1200);
+}
+
+// Mouse proximity chase
+document.addEventListener('mousemove', e => {
+  if (!btnNo) return;
+  const bx = noX + 55, by = noY + 22;
+  const dx = Math.abs(e.clientX - bx);
+  const dy = Math.abs(e.clientY - by);
+  if (dx < 90 && dy < 60) runAway(e);
+});
+
+// Touch chase
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  const bx = noX + 55, by = noY + 22;
+  const dx = Math.abs(t.clientX - bx);
+  const dy = Math.abs(t.clientY - by);
+  if (dx < 120 && dy < 80) runAway(e);
+}, { passive: true });
+
+btnNo.addEventListener('click', runAway);
+btnNo.addEventListener('touchstart', runAway, { passive: true });
+
+// ── YES BUTTON ─────────────────────────────────────────────────────────────
+btnYes.addEventListener('click', handleYes);
+
+const yesWords = ["yay!!! 🎉","i knew it 🥺","of course 💕","yes yes yes 🌸","awww 💓","love you 🌹","ehehe 🩷","forever yes 💫","always 🌙","🥰🥰🥰"];
+
+function handleYes() {
+  const q = questions[current];
+  yesCount++;
+  buildPips();
+
+  // reaction flash
+  reaction.textContent = q.emoji;
+  reaction.style.display = 'block';
+  btnYes.textContent = yesWords[current % yesWords.length];
+  btnYes.disabled = true;
+
+  // burst hearts from button
+  burstHearts(btnYes);
+
+  setTimeout(() => {
+    reaction.style.display = 'none';
+    btnYes.disabled = false;
+    current++;
+    loadQuestion(current);
+    placeNoButton();
+    // mini confetti every 5
+    if (yesCount % 5 === 0) launchConfetti(20);
+  }, 700);
+}
+
+// ── HEART BURST ────────────────────────────────────────────────────────────
+function burstHearts(el) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const hearts = ['💕','💗','💓','🌸','✨','💖'];
+  for (let i = 0; i < 10; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-burst';
+    const angle = (Math.PI * 2 / 10) * i;
+    const dist = 60 + Math.random() * 60;
+    h.style.cssText = `left:${cx}px;top:${cy}px;--hx:${Math.cos(angle)*dist}px;--hy:${Math.sin(angle)*dist}px;--hdur:${.8+Math.random()*.6}s;--hsize:${.9+Math.random()*.7}rem`;
+    h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1500);
+  }
+}
+
+// ── CONFETTI ───────────────────────────────────────────────────────────────
+function launchConfetti(n) {
+  const colors = ['#ffb3c6','#ff8fab','#ffd6e0','#ffcba4','#e8d5f5','#c9f0e4','#ffeaa7'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};--cdur:${1.2+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+// ── FINALE ─────────────────────────────────────────────────────────────────
+function showFinale() {
+  quizArea.style.display = 'none';
+  qText.classList.remove('visible');
+  qNum.textContent = '🎉 complete!';
+  reaction.style.display = 'none';
+  finale.classList.add('show');
+  document.getElementById('finaleScore').textContent = `${yesCount} yeses out of ${TOTAL} — a perfect score 🌸`;
+  btnNo.style.display = 'none';
+  launchConfetti(60);
+  setTimeout(() => launchConfetti(40), 800);
+  setTimeout(() => launchConfetti(50), 1600);
+  // big heart shower
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => burstHearts({ getBoundingClientRect: () => ({ left: window.innerWidth/2, top: window.innerHeight/2, width: 0, height: 0 }) }), i * 120);
+  }
+}
+
+// ── BACKGROUND CANVAS (soft doodles) ───────────────────────────────────────
+const bgC = document.getElementById('bg-canvas');
+const bgCtx = bgC.getContext('2d');
+function resizeBg() { bgC.width = window.innerWidth; bgC.height = window.innerHeight; drawBg(); }
+function drawBg() {
+  const ctx = bgCtx;
+  const w = bgC.width, h = bgC.height;
+  // gradient
+  const grd = ctx.createRadialGradient(w*.5, h*.4, 0, w*.5, h*.5, Math.max(w,h)*.8);
+  grd.addColorStop(0, '#fff0f5');
+  grd.addColorStop(.5, '#fff5f7');
+  grd.addColorStop(1, '#f8effe');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, w, h);
+
+  // soft blobs
+  const blobs = [
+    { x:.15, y:.1, r:.18, c:'rgba(255,179,198,.18)' },
+    { x:.85, y:.2, r:.15, c:'rgba(232,213,245,.22)' },
+    { x:.05, y:.7, r:.2,  c:'rgba(201,240,228,.2)' },
+    { x:.9,  y:.8, r:.17, c:'rgba(255,203,164,.18)' },
+    { x:.5,  y:.9, r:.2,  c:'rgba(255,179,198,.15)' },
+  ];
+  blobs.forEach(b => {
+    const g = ctx.createRadialGradient(b.x*w, b.y*h, 0, b.x*w, b.y*h, b.r*Math.max(w,h));
+    g.addColorStop(0, b.c); g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  });
+
+  // tiny dot pattern
+  ctx.fillStyle = 'rgba(255,143,171,.1)';
+  for (let x = 0; x < w; x += 28) {
+    for (let y = 0; y < h; y += 28) {
+      ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+resizeBg();
+window.addEventListener('resize', resizeBg);
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+loadQuestion(0);
+</script>
+</body>
+</html>
